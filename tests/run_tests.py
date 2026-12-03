@@ -458,6 +458,23 @@ def _(L, ns):
       assert(not uf.aggroHighlightBase:IsShown(), "and then left to the game")
     ''')
 
+@test("renderer: the game's flare stays hidden on a recycled plate (regression 6.2.2: it showed until the setting was ticked again)")
+def _(L, ns):
+    lua(L, '''
+      MOCK.threat.player = { tanking = true, status = 3 }
+      local uf = MOCK.plate.UnitFrame
+      MOCK.Look()
+      assert(not uf.aggroHighlightBase:IsShown(), "hidden")
+      -- the plate leaves, and comes back for a new enemy: the game shows its flare as the unit is
+      -- set, before Holdfast draws on it (its hook can't tell yet that the plate is one of ours)
+      MOCK.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+      uf.aggroHighlightShown = nil
+      uf.aggroHighlightBase:Show(); uf.aggroHighlightAdditive:Show(); MOCK.RunHooks(uf, "UpdateAggroHighlight")
+      MOCK.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+      MOCK.Look()
+      assert(not uf.aggroHighlightBase:IsShown() and not uf.aggroHighlightAdditive:IsShown(), "hidden again once Holdfast draws on it")
+    ''')
+
 @test("renderer: a removed nameplate shows nothing; the recycled plate draws the new enemy")
 def _(L, ns):
     lua(L, '''

@@ -481,7 +481,7 @@ local FLARE_PARTS = { "aggroHighlightBase", "aggroHighlightAdditive" }
 local function HideGameFlare(uf)
   for _, k in ipairs(FLARE_PARTS) do
     local t = T(uf[k])
-    if t and t.Hide then pcall(t.Hide, t) end
+    if t and t.Hide and (not t.IsShown or t:IsShown()) then pcall(t.Hide, t) end
   end
   flareHidden[uf] = true
 end
@@ -622,7 +622,10 @@ function Render(plate, state, unit)
   if f.uf then
     if ns.db.replaceGameHighlight then
       WatchGameFlare(f)
-      if not flareHidden[f.uf] then HideGameFlare(f.uf) end -- (the hook hides it when the game shows it again)
+      -- every time we draw, not only the first: the game shows it again when the plate is reused for
+      -- a new enemy, before we draw on it (our hook can't tell yet that the plate is ours), and a
+      -- "hidden already" note stayed behind (6.2.2: it showed until the setting was ticked again)
+      HideGameFlare(f.uf)
     else RestoreGameFlare(f.uf) end
   end
   local dps = state and state.dps or false
