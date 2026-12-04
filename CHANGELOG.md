@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.4.0
+
+- We've added Center debuffs above the nameplate (Display, on by default): on the game's own nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left. They follow the game's own height above the name (Debuff Padding included); turned off, the
+  game's own placement comes back. FlareUI and EllesmereUI place their own.
+
 ## 6.3.1
 
 - We've fixed the target arrow following the enemy's debuffs sideways: it now stays centred over the nameplate, just above the debuffs.

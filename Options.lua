@@ -124,6 +124,8 @@ end
 local function PageDisplay(_, R)
   R:Section("Display")
   R:Check("Only in a party or raid", S("onlyInGroup"), Changed, "Or when your pet tanks.")
+  R:Check("Center debuffs above the nameplate", S("centerDebuffs"), Changed,
+    "The game's own nameplates: the enemy's debuffs sit centred over the health bar instead of starting from its left. FlareUI and EllesmereUI place their own.")
   R:Check("Mark my target", S("markTarget"), Changed,
     "A gold arrow above your target's nameplate, so it stands out among the glowing ones. The game's own nameplates only: FlareUI and EllesmereUI mark your target themselves.")
   R:Section("Threat %")

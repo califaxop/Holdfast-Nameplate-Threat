@@ -526,6 +526,37 @@ def _(L, ns):
       MOCK.euiShown = false; MOCK.same = nil
     ''')
 
+@test("debuffs centred (6.4.0): re-anchored to a holder across the bar at the game's height; again after the game's UpdateAnchors; given back when off")
+def _(L, ns):
+    lua(L, '''
+      local uf = MOCK.plate.UnitFrame
+      uf.HealthBarsContainer = MOCK.obj(); uf.name = MOCK.obj()
+      uf.AurasFrame = MOCK.obj()
+      local dl = MOCK.obj(); uf.AurasFrame.DebuffListFrame = dl
+      local pts = {}
+      dl.ClearAllPoints = function() pts = {} end
+      dl.SetPoint = function(_, p, rel, rp, x, y) pts[#pts + 1] = { p, rel, rp, x or 0, y or 0 } end
+      dl.GetNumPoints = function() return #pts end
+      dl.GetPoint = function(_, i) local q = pts[i]; return q[1], q[2], q[3], q[4], q[5] end
+      uf.UpdateAnchors = function(self)   -- the game's: left edge on the bar's, bottom above the name
+        dl:ClearAllPoints(); dl:SetPoint("LEFT", uf.HealthBarsContainer, "LEFT"); dl:SetPoint("BOTTOM", uf.name, "TOP", 0, 4)
+      end
+      uf:UpdateAnchors()
+      MOCK.threat.player = { tanking = true, status = 3 }
+      MOCK.Look()
+      assert(#pts == 1 and pts[1][1] == "BOTTOM" and pts[1][5] == 4, "only its bottom, the game's 4 px kept")
+      local h = pts[1][2]
+      assert(h ~= uf.name and h ~= uf.HealthBarsContainer, "on our holder")
+      -- the game anchors it again (an options change): centred again after it
+      uf:UpdateAnchors(); MOCK.RunHooks(uf, "UpdateAnchors")
+      assert(#pts == 1 and pts[1][2] == h, "centred again")
+      -- off: the game's anchors back
+      NS.db.centerDebuffs = false; NS.lookGen = (NS.lookGen or 0) + 1; MOCK.Look()
+      assert(#pts == 2 and pts[1][1] == "LEFT" and pts[1][2] == uf.HealthBarsContainer and pts[2][2] == uf.name and pts[2][5] == 4, "given back")
+      NS.db.centerDebuffs = true
+      uf.AurasFrame, uf.HealthBarsContainer, uf.name, uf.UpdateAnchors = nil, nil, nil, nil
+    ''')
+
 @test("renderer: a removed nameplate shows nothing; the recycled plate draws the new enemy")
 def _(L, ns):
     lua(L, '''

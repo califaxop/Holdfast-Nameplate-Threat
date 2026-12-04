@@ -440,6 +440,63 @@ local function ShowTarget(f, unit)
 end
 V.ShowTarget = ShowTarget
 
+-- Debuffs centred over the bar (6.4.0, the game's plates only). The game anchors the debuff row's
+-- left edge to the bar's and its bottom above the name (or the bar), which fixes its width, so the
+-- icons fill from the left. Re-anchored by its bottom alone to a holder centred on the bar (the
+-- row's own height kept: the game's anchor, read once), it sizes to its icons and sits centred.
+-- Placed again after the game anchors it (its UpdateAnchors: options, the debuff padding); turned
+-- off, the game's own anchors go back. Nothing else is above the bar: buffs sit left of it, crowd
+-- control and loss of control right of it.
+local debuffOrig = setmetatable({}, { __mode = "k" })  -- game unit frame -> { relTo, relPoint, x, y } of the row's BOTTOM
+local debuffHolder = setmetatable({}, { __mode = "k" })
+local debuffHooked = setmetatable({}, { __mode = "k" })
+local function GameDebuffBottom(dl)
+  local ok, n = pcall(dl.GetNumPoints, dl)
+  if not ok or type(n) ~= "number" then return nil end
+  for i = 1, n do
+    local okP, p, rel, rp, x, y = pcall(dl.GetPoint, dl, i)
+    if okP and p == "BOTTOM" and rel then return { rel, rp, x or 0, y or 0 } end
+  end
+end
+local function CenterDebuffs(uf)
+  uf = T(uf)
+  local dl = uf and T(uf.AurasFrame) and T(uf.AurasFrame.DebuffListFrame)
+  local hbc = uf and T(uf.HealthBarsContainer)
+  if not (dl and hbc and dl.SetPoint) then return false end
+  if not ns.db.centerDebuffs then
+    local o = debuffOrig[uf]
+    if o and debuffHolder[uf] then  -- give the game its anchors back (as its UpdateAnchors sets them)
+      dl:ClearAllPoints()
+      dl:SetPoint("LEFT", hbc, "LEFT")
+      dl:SetPoint("BOTTOM", o[1], o[2], o[3], o[4])
+      debuffOrig[uf] = nil
+    end
+    return true
+  end
+  -- the game's own vertical anchor (unless it's ours already)
+  local b = GameDebuffBottom(dl)
+  if b and b[1] ~= debuffHolder[uf] then debuffOrig[uf] = b end
+  local o = debuffOrig[uf]
+  if not o then return false end
+  local h = debuffHolder[uf]
+  if not h then h = CreateFrame("Frame", nil, uf); h:SetHeight(1); debuffHolder[uf] = h end
+  h:ClearAllPoints()
+  h:SetPoint("LEFT", hbc, "LEFT", 0, 0); h:SetPoint("RIGHT", hbc, "RIGHT", 0, 0)
+  h:SetPoint("BOTTOM", o[1], o[2], o[3], 0)
+  dl:ClearAllPoints()
+  dl:SetPoint("BOTTOM", h, "BOTTOM", 0, o[4])
+  return true
+end
+local function WatchDebuffs(uf)
+  uf = T(uf)
+  if not uf or debuffHooked[uf] then return end
+  debuffHooked[uf] = true
+  if hooksecurefunc and type(uf.UpdateAnchors) == "function" then
+    pcall(hooksecurefunc, uf, "UpdateAnchors", function(frame) CenterDebuffs(frame) end)
+  end
+end
+V.CenterDebuffs = CenterDebuffs
+
 -- the % in a small box left of the health bar (left of Questie's quest icon when there is one, and
 -- past the game's marker, elite icon and buffs, see LeftOf); the "!" left of that (or of them,
 -- without the %)
@@ -680,6 +737,12 @@ function Render(plate, state, unit)
   if not f then f = Acquire(plate, parent, bar, ad, src, style); current[plate] = f end
   f:Show()
   if f.uf then
+    -- the debuff row centred (once per plate and after a settings change; the hook keeps it after the game's own anchoring)
+    local dk = (ns.lookGen or 0) .. tostring(ns.db.centerDebuffs)
+    if f.debuffKey ~= dk then
+      if ns.db.centerDebuffs then WatchDebuffs(f.uf) end
+      if CenterDebuffs(f.uf) then f.debuffKey = dk end   -- (not there yet: tried again next time)
+    end
     if ns.db.replaceGameHighlight then
       WatchGameFlare(f)
       -- every time we draw, not only the first: the game shows it again when the plate is reused for
