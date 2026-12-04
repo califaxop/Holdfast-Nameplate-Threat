@@ -55,6 +55,7 @@ New versions come out every **Wednesday at 12:00 UTC** (8 PM Philippine time, 8 
 Found a bug, have feedback or want a feature? Click **Bugs & Feedback** at the top right of the settings window (or type `/hf report`): it gives you the form's link and, for a bug, a line to paste into it with everything we need. Or [open an issue](https://github.com/califaxop/holdfast-nameplate-threat/issues/new/choose) directly: there's a short form for each.
 
 ## Recent changes
+- **6.3.1:** We've fixed the target arrow following the enemy's debuffs sideways: it now stays centred over the nameplate, just above the debuffs.
 - **6.3.0:** We've added Mark my target (Display, on by default): a gold arrow above your target's nameplate, so it stands out when many enemies glow the same. The game's own nameplates only: FlareUI and EllesmereUI mark your target themselves.
 - **6.2.2:** We've fixed the game's own aggro highlight showing on enemy nameplates with "Replace the game's aggro highlight" on: it came back on a nameplate reused for a new enemy, until the setting was ticked again.
 - **6.2.1:** We've added a Changelogs tab to the settings window (the note icon at the end of the icon row): the latest changes to each of our addons you have installed.

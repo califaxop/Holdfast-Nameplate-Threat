@@ -493,9 +493,10 @@ def _(L, ns):
       assert(a._shown, "also without a glow")
       -- above the debuffs when they show, else the name
       local uf = MOCK.plate.UnitFrame
-      local placed = {}
-      a.SetPoint = function(_, p, rel, rp, x, y) placed = { p, rel, rp, y } end
-      a.ClearAllPoints = function() end
+      local placed, holder = {}, f.targetHolder
+      local across = {}
+      holder.SetPoint = function(_, p, rel, rp, x, y) if p == "BOTTOM" then placed = { p, rel, rp, y } else across[p] = rel end end
+      holder.ClearAllPoints = function() end
       uf.name = MOCK.obj(); uf.name._shown = true
       f.arrowKey = nil; NS.Renderer.ShowTarget(f, "nameplate1")
       assert(placed[2] == uf.name and placed[1] == "BOTTOM" and placed[3] == "TOP", "above the name")
@@ -505,6 +506,7 @@ def _(L, ns):
       dl.GetChildren = function() return icon end
       f.arrowKey = nil; NS.Renderer.ShowTarget(f, "nameplate1")
       assert(placed[2] == dl, "above the debuffs")
+      assert(across.LEFT == f.bar and across.RIGHT == f.bar, "centred on the bar, not on the debuff row (6.3.1)")
       -- the setting off
       NS.db.markTarget = false; NS.Renderer.ShowTarget(f, "nameplate1")
       assert(not a._shown, "off")

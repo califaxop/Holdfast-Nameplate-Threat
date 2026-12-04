@@ -343,14 +343,19 @@ local function Create(plate, parent, bar, ad, src)
   f.pct:Hide()
   -- your target's arrow (the game's plates only: FlareUI and EllesmereUI mark your target themselves)
   if kind == "blizzard" then
-    local a = f.top:CreateTexture(nil, "OVERLAY")
+    -- (in a holder as wide as the bar: centred on the bar, at the height of whatever it sits on.
+    -- 6.3.1: anchored to the debuffs alone it followed their row, which isn't centred on the bar)
+    local holder = CreateFrame("Frame", nil, f.top)
+    holder:SetHeight(TARGET_H)
+    local a = holder:CreateTexture(nil, "OVERLAY")
+    a:SetPoint("CENTER", holder, "CENTER", 0, 0)
     if pcall(a.SetAtlas, a, TARGET_ATLAS) then
       local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(TARGET_ATLAS)
       local w, h = 1, 1
       if type(info) == "table" and type(info.width) == "number" and info.height and info.height > 0 then w, h = info.width, info.height end
       a:SetSize(TARGET_H * w / h, TARGET_H)
       a:Hide()
-      f.targetArrow = a
+      f.targetArrow, f.targetHolder = a, holder
     end
   end
   NoSnap(f)
@@ -416,8 +421,11 @@ local function PlaceArrow(f)
   elseif uf and Shown(T(uf.name)) then over, what = uf.name, "name" end
   if f.arrowKey == what then return end
   f.arrowKey = what
-  a:ClearAllPoints()
-  a:SetPoint("BOTTOM", over, "TOP", 0, TARGET_GAP)
+  local holder = f.targetHolder
+  holder:ClearAllPoints()
+  holder:SetPoint("LEFT", f.bar, "LEFT", 0, 0)     -- across the bar: the arrow stays centred on it
+  holder:SetPoint("RIGHT", f.bar, "RIGHT", 0, 0)
+  holder:SetPoint("BOTTOM", over, "TOP", 0, TARGET_GAP)
 end
 local function ShowTarget(f, unit)
   local a = f.targetArrow
