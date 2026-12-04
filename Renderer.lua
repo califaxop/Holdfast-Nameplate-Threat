@@ -312,7 +312,7 @@ end
 -- Your target among many glowing plates (6.3.0): the glows wear the game's target-border art, so a
 -- plate in your target's border looked like all the others. A gold arrow (Blizzard's tutorial
 -- arrow, NPE_ArrowDown) points down at your target's plate from above its debuffs (or its name).
-local TARGET_ATLAS, TARGET_H, TARGET_GAP = "NPE_ArrowDown", 22, 2
+local TARGET_ATLAS, TARGET_H, TARGET_GAP = "NPE_ArrowDown", 30, 2   -- (6.5.0: 30 tall, was 22)
 -- (6.5.0) its animation: down and back up by TARGET_BOUNCE px while it dims to TARGET_DIM and back,
 -- TARGET_BEAT seconds each way, over and over
 local TARGET_BOUNCE, TARGET_DIM, TARGET_BEAT = 6, 0.4, 0.45
