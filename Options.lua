@@ -124,6 +124,8 @@ end
 local function PageDisplay(_, R)
   R:Section("Display")
   R:Check("Only in a party or raid", S("onlyInGroup"), Changed, "Or when your pet tanks.")
+  R:Check("Mark my target", S("markTarget"), Changed,
+    "A gold arrow above your target's nameplate, so it stands out among the glowing ones. The game's own nameplates only: FlareUI and EllesmereUI mark your target themselves.")
   R:Section("Threat %")
   local pctDist, pctBg
   local pctOn = R:Check("Threat % beside the nameplate", S("showPercent"), function() Changed(); R.Refresh() end,

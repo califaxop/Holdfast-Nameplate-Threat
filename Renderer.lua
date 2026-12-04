@@ -309,6 +309,11 @@ local function MakeFlash(f, bar, kind)
   return { holder = holder, glow = glow, anim = anim, alpha = a, icon = icon }
 end
 
+-- Your target among many glowing plates (6.3.0): the glows wear the game's target-border art, so a
+-- plate in your target's border looked like all the others. A gold arrow (Blizzard's tutorial
+-- arrow, NPE_ArrowDown) points down at your target's plate from above its debuffs (or its name).
+local TARGET_ATLAS, TARGET_H, TARGET_GAP = "NPE_ArrowDown", 22, 2
+
 local function Create(plate, parent, bar, ad, src)
   local kind = ad.kind
   -- on the plate's own unit frame (the bar's parent chain), so it moves and scales with the bar
@@ -336,6 +341,18 @@ local function Create(plate, parent, bar, ad, src)
 
 
   f.pct:Hide()
+  -- your target's arrow (the game's plates only: FlareUI and EllesmereUI mark your target themselves)
+  if kind == "blizzard" then
+    local a = f.top:CreateTexture(nil, "OVERLAY")
+    if pcall(a.SetAtlas, a, TARGET_ATLAS) then
+      local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(TARGET_ATLAS)
+      local w, h = 1, 1
+      if type(info) == "table" and type(info.width) == "number" and info.height and info.height > 0 then w, h = info.width, info.height end
+      a:SetSize(TARGET_H * w / h, TARGET_H)
+      a:Hide()
+      f.targetArrow = a
+    end
+  end
   NoSnap(f)
   return f
 end
@@ -385,6 +402,35 @@ local function LeftOf(f)
   if Shown(T(uf.ClassificationFrame)) then return uf.ClassificationFrame, "elite" end
   if Shown(T(uf.RaidTargetFrame)) then return uf.RaidTargetFrame, "marker" end
 end
+
+-- the arrow over your target: above the debuffs (they sit over the name, or over the bar when the
+-- name is inside it), else above the name, else above the bar
+local function PlaceArrow(f)
+  local a = f.targetArrow
+  if not a then return end
+  local uf = T(f.uf)
+  local auras = uf and T(uf.AurasFrame)
+  local debuffs = auras and T(auras.DebuffListFrame)
+  local over, what = f.bar, "bar"
+  if Shown(auras) and Shown(debuffs) and HasShownChild(debuffs) then over, what = debuffs, "debuffs"
+  elseif uf and Shown(T(uf.name)) then over, what = uf.name, "name" end
+  if f.arrowKey == what then return end
+  f.arrowKey = what
+  a:ClearAllPoints()
+  a:SetPoint("BOTTOM", over, "TOP", 0, TARGET_GAP)
+end
+local function ShowTarget(f, unit)
+  local a = f.targetArrow
+  if not a then return end
+  local on = false
+  if ns.db.markTarget then
+    local ok, isT = pcall(UnitIsUnit, unit or "none", "target")
+    on = ok and not isSecret(isT) and isT and true or false
+  end
+  if on then PlaceArrow(f) end
+  a:SetShown(on)
+end
+V.ShowTarget = ShowTarget
 
 -- the % in a small box left of the health bar (left of Questie's quest icon when there is one, and
 -- past the game's marker, elite icon and buffs, see LeftOf); the "!" left of that (or of them,
@@ -465,6 +511,12 @@ local function WatchLeft(f)
     cur.placedKey = nil
     PlaceText(cur, QuestieIcon(plate))
     PlaceIcons(cur, cur.pctBox:IsShown() and true or false)
+    cur.arrowKey = nil
+    if cur.targetArrow and cur.targetArrow:IsShown() then PlaceArrow(cur) end
+  end
+  local debuffs = T(uf.AurasFrame) and T(uf.AurasFrame.DebuffListFrame)
+  for _, ev in ipairs({ "OnSizeChanged", "OnShow", "OnHide" }) do
+    if debuffs and debuffs.HookScript then pcall(debuffs.HookScript, debuffs, ev, again) end
   end
   local buffs = T(uf.AurasFrame) and T(uf.AurasFrame.BuffListFrame)
   local cls, rt = T(uf.ClassificationFrame), T(uf.RaidTargetFrame)
@@ -652,6 +704,7 @@ function Render(plate, state, unit)
   end
   f.renderKey = key
   V.counters.renders = V.counters.renders + 1
+  ShowTarget(f, unit) -- (whatever the glow: also with none)
 
   f.aggro.holder:SetAlpha(1); f.unstable.holder:SetAlpha(1); f.nothreat.holder:SetAlpha(1)
 

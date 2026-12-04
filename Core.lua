@@ -26,6 +26,7 @@ ns.DEFAULTS = {
   -- the threat overview window (off by default) and its filter: all / unstable / lost / me / others
   overview          = { show = false, filter = "all" },  -- "!": it's on you (not the tank), or you lost it (tank); replaces the % at 100%
   replaceGameHighlight = true, -- hide the game's own aggro flare (Aggro Display: Progressive) where Holdfast draws
+  markTarget        = true,    -- a gold arrow above your target's nameplate (the game's plates only; 6.3.0)
   percentGap        = 6,       -- the % box: distance left of the health bar (px)
   percentBgAlpha    = 0.8,     -- the % box's background opacity
   iconOffsetX       = 4,       -- the "!": distance left of the % box (or of the bar, without the %)

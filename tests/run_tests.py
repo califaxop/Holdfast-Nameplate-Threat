@@ -475,6 +475,55 @@ def _(L, ns):
       assert(not uf.aggroHighlightBase:IsShown() and not uf.aggroHighlightAdditive:IsShown(), "hidden again once Holdfast draws on it")
     ''')
 
+@test("target arrow (6.3.0): a gold arrow above your target's plate only, above its debuffs or name; off with the setting")
+def _(L, ns):
+    lua(L, '''
+      MOCK.threat.player = { tanking = true, status = 3 }
+      MOCK.same = nil
+      MOCK.Look()
+      local f = NS.Renderer.Indicator(MOCK.plate)
+      local a = f.targetArrow
+      assert(a and a._atlas == "NPE_ArrowDown", "the game's arrow art")
+      assert(not a._shown, "not your target: no arrow")
+      MOCK.same = function(x, y) return x == "nameplate1" and y == "target" end
+      MOCK.Look()
+      assert(a._shown, "your target: the arrow")
+      -- (without a target change, an unchanged plate isn't redrawn; and with none, it still shows)
+      MOCK.threat.player = nil; MOCK.Look()
+      assert(a._shown, "also without a glow")
+      -- above the debuffs when they show, else the name
+      local uf = MOCK.plate.UnitFrame
+      local placed = {}
+      a.SetPoint = function(_, p, rel, rp, x, y) placed = { p, rel, rp, y } end
+      a.ClearAllPoints = function() end
+      uf.name = MOCK.obj(); uf.name._shown = true
+      f.arrowKey = nil; NS.Renderer.ShowTarget(f, "nameplate1")
+      assert(placed[2] == uf.name and placed[1] == "BOTTOM" and placed[3] == "TOP", "above the name")
+      uf.AurasFrame = MOCK.obj(); uf.AurasFrame._shown = true
+      local dl = MOCK.obj(); dl._shown = true; uf.AurasFrame.DebuffListFrame = dl
+      local icon = MOCK.obj(); icon._shown = true
+      dl.GetChildren = function() return icon end
+      f.arrowKey = nil; NS.Renderer.ShowTarget(f, "nameplate1")
+      assert(placed[2] == dl, "above the debuffs")
+      -- the setting off
+      NS.db.markTarget = false; NS.Renderer.ShowTarget(f, "nameplate1")
+      assert(not a._shown, "off")
+      NS.db.markTarget = true
+      MOCK.same = nil
+    ''')
+
+@test("target arrow (6.3.0): not on EllesmereUI's plates (it marks your target itself)")
+def _(L, ns):
+    lua(L, '''
+      MOCK.threat.player = { tanking = true, status = 3 }
+      MOCK.euiShown = true
+      MOCK.same = function(x, y) return x == "nameplate1" and y == "target" end
+      MOCK.Look()
+      local f = NS.Renderer.Indicator(MOCK.plate)
+      assert(f and f.kind ~= "blizzard" and f.targetArrow == nil, "no arrow: " .. tostring(f and f.kind))
+      MOCK.euiShown = false; MOCK.same = nil
+    ''')
+
 @test("renderer: a removed nameplate shows nothing; the recycled plate draws the new enemy")
 def _(L, ns):
     lua(L, '''
