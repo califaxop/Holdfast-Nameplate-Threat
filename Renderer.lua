@@ -442,50 +442,74 @@ V.ShowTarget = ShowTarget
 
 -- Debuffs centred over the bar (6.4.0, the game's plates only). The game anchors the debuff row's
 -- left edge to the bar's and its bottom above the name (or the bar), which fixes its width, so the
--- icons fill from the left. Re-anchored by its bottom alone to a holder centred on the bar (the
--- row's own height kept: the game's anchor, read once), it sizes to its icons and sits centred.
+-- icons fill from the left. Re-anchored by its bottom alone to a holder centred on the bar (at the
+-- game's own height: GameDebuffBottom), it sizes to its icons and sits centred.
 -- Placed again after the game anchors it (its UpdateAnchors: options, the debuff padding); turned
 -- off, the game's own anchors go back. Nothing else is above the bar: buffs sit left of it, crowd
 -- control and loss of control right of it.
-local debuffOrig = setmetatable({}, { __mode = "k" })  -- game unit frame -> { relTo, relPoint, x, y } of the row's BOTTOM
 local debuffHolder = setmetatable({}, { __mode = "k" })
 local debuffHooked = setmetatable({}, { __mode = "k" })
-local function GameDebuffBottom(dl)
-  local ok, n = pcall(dl.GetNumPoints, dl)
-  if not ok or type(n) ~= "number" then return nil end
-  for i = 1, n do
-    local okP, p, rel, rp, x, y = pcall(dl.GetPoint, dl, i)
-    if okP and p == "BOTTOM" and rel then return { rel, rp, x or 0, y or 0 } end
+local debuffMoved = setmetatable({}, { __mode = "k" })    -- game unit frame -> we moved its row
+local debuffFailed = setmetatable({}, { __mode = "k" })   -- game unit frame -> the client refused: left alone
+-- Where the game puts the row's bottom, worked out the way its UpdateAnchors does: above the bar
+-- when the name is inside it, else above the name, by the Debuff Padding setting
+-- (nameplateDebuffPadding). (6.4.0 read the row's anchor back instead; in game the rows stayed
+-- where they were and the % and glows stopped, most likely an error in that step stopping the
+-- whole update. Now nothing is read back, and the step can't stop the update: see CenterDebuffs.)
+local function GameDebuffBottom(uf)
+  local inside = false
+  local NC = rawget(_G, "NamePlateConstants")
+  local opts = rawget(_G, "NamePlateSetupOptions")
+  if type(NC) == "table" and type(NC.NAME_ANCHOR_STYLES) == "table" and type(opts) == "table" then
+    inside = opts.unitNameAnchorStyle == NC.NAME_ANCHOR_STYLES.InsideHealthBar
   end
+  local hbc = T(uf.HealthBarsContainer)
+  local rel = inside and (hbc and T(hbc.healthBar)) or T(uf.name)
+  if not rel then return nil end
+  local getCVar = (C_CVar and C_CVar.GetCVar) or GetCVar
+  local pad = getCVar and tonumber((getCVar("nameplateDebuffPadding"))) or 0
+  return rel, pad
 end
-local function CenterDebuffs(uf)
-  uf = T(uf)
-  local dl = uf and T(uf.AurasFrame) and T(uf.AurasFrame.DebuffListFrame)
-  local hbc = uf and T(uf.HealthBarsContainer)
+local function Apply(uf, on)
+  local dl = T(uf.AurasFrame) and T(uf.AurasFrame.DebuffListFrame)
+  local hbc = T(uf.HealthBarsContainer)
   if not (dl and hbc and dl.SetPoint) then return false end
-  if not ns.db.centerDebuffs then
-    local o = debuffOrig[uf]
-    if o and debuffHolder[uf] then  -- give the game its anchors back (as its UpdateAnchors sets them)
+  local rel, pad = GameDebuffBottom(uf)
+  if not rel then return false end
+  if not on then
+    if debuffMoved[uf] then  -- the game's own anchors back, as its UpdateAnchors sets them
       dl:ClearAllPoints()
       dl:SetPoint("LEFT", hbc, "LEFT")
-      dl:SetPoint("BOTTOM", o[1], o[2], o[3], o[4])
-      debuffOrig[uf] = nil
+      dl:SetPoint("BOTTOM", rel, "TOP", 0, pad)
+      debuffMoved[uf] = nil
     end
     return true
   end
-  -- the game's own vertical anchor (unless it's ours already)
-  local b = GameDebuffBottom(dl)
-  if b and b[1] ~= debuffHolder[uf] then debuffOrig[uf] = b end
-  local o = debuffOrig[uf]
-  if not o then return false end
   local h = debuffHolder[uf]
   if not h then h = CreateFrame("Frame", nil, uf); h:SetHeight(1); debuffHolder[uf] = h end
   h:ClearAllPoints()
   h:SetPoint("LEFT", hbc, "LEFT", 0, 0); h:SetPoint("RIGHT", hbc, "RIGHT", 0, 0)
-  h:SetPoint("BOTTOM", o[1], o[2], o[3], 0)
+  h:SetPoint("BOTTOM", rel, "TOP", 0, 0)
   dl:ClearAllPoints()
-  dl:SetPoint("BOTTOM", h, "BOTTOM", 0, o[4])
+  dl:SetPoint("BOTTOM", h, "BOTTOM", 0, pad)
+  debuffMoved[uf] = true
   return true
+end
+-- true once done (or given up: the client refused), false to try again later. Never errors.
+local function CenterDebuffs(uf)
+  uf = T(uf)
+  if not uf then return false end
+  if debuffFailed[uf] then return true end
+  local ok, done = pcall(Apply, uf, ns.db.centerDebuffs and true or false)
+  if not ok then
+    debuffFailed[uf] = true
+    if not V.debuffWarned then
+      V.debuffWarned = true
+      ns.Print("couldn't centre the debuffs on a nameplate here (" .. tostring(done) .. "): left as the game places them.")
+    end
+    return true
+  end
+  return done
 end
 local function WatchDebuffs(uf)
   uf = T(uf)
@@ -740,8 +764,8 @@ function Render(plate, state, unit)
     -- the debuff row centred (once per plate and after a settings change; the hook keeps it after the game's own anchoring)
     local dk = (ns.lookGen or 0) .. tostring(ns.db.centerDebuffs)
     if f.debuffKey ~= dk then
-      if ns.db.centerDebuffs then WatchDebuffs(f.uf) end
-      if CenterDebuffs(f.uf) then f.debuffKey = dk end   -- (not there yet: tried again next time)
+      if ns.db.centerDebuffs then pcall(WatchDebuffs, f.uf) end
+      if CenterDebuffs(f.uf) then f.debuffKey = dk end   -- (not there yet: tried again next time; never errors)
     end
     if ns.db.replaceGameHighlight then
       WatchGameFlare(f)

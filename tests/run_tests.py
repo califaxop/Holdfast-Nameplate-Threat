@@ -536,8 +536,9 @@ def _(L, ns):
       local pts = {}
       dl.ClearAllPoints = function() pts = {} end
       dl.SetPoint = function(_, p, rel, rp, x, y) pts[#pts + 1] = { p, rel, rp, x or 0, y or 0 } end
-      dl.GetNumPoints = function() return #pts end
-      dl.GetPoint = function(_, i) local q = pts[i]; return q[1], q[2], q[3], q[4], q[5] end
+      local wasCVar = GetCVar
+      GetCVar = function(k) if k == "nameplateDebuffPadding" then return "4" end end   -- the game's Debuff Padding
+      uf.name._shown = true
       uf.UpdateAnchors = function(self)   -- the game's: left edge on the bar's, bottom above the name
         dl:ClearAllPoints(); dl:SetPoint("LEFT", uf.HealthBarsContainer, "LEFT"); dl:SetPoint("BOTTOM", uf.name, "TOP", 0, 4)
       end
@@ -554,7 +555,29 @@ def _(L, ns):
       NS.db.centerDebuffs = false; NS.lookGen = (NS.lookGen or 0) + 1; MOCK.Look()
       assert(#pts == 2 and pts[1][1] == "LEFT" and pts[1][2] == uf.HealthBarsContainer and pts[2][2] == uf.name and pts[2][5] == 4, "given back")
       NS.db.centerDebuffs = true
+      GetCVar = wasCVar
       uf.AurasFrame, uf.HealthBarsContainer, uf.name, uf.UpdateAnchors = nil, nil, nil, nil
+    ''')
+
+@test("debuffs centred (6.4.1): a client that refuses the move never stops the update (the % and glows still draw)")
+def _(L, ns):
+    lua(L, '''
+      local uf = MOCK.plate.UnitFrame
+      uf.HealthBarsContainer = MOCK.obj(); uf.name = MOCK.obj(); uf.name._shown = true
+      uf.AurasFrame = MOCK.obj()
+      local dl = MOCK.obj(); uf.AurasFrame.DebuffListFrame = dl
+      dl.ClearAllPoints = function() error("protected") end
+      NS.db.showPercent = true
+      MOCK.threat.player = { tanking = true, status = 3, pct = 80 }
+      MOCK.threat.raid1 = nil
+      local look = MOCK.Look()
+      assert(look:find("aggro"), "glows still drawn: " .. look)
+      local printed = table.concat(PRINTS, "\\n")
+      assert(printed:find("couldn't centre the debuffs"), "said once: " .. printed)
+      -- and it doesn't try (and fail) on every update
+      local n = #PRINTS; MOCK.Look(); MOCK.Look()
+      assert(#PRINTS == n, "said once only")
+      uf.AurasFrame, uf.HealthBarsContainer, uf.name = nil, nil, nil
     ''')
 
 @test("renderer: a removed nameplate shows nothing; the recycled plate draws the new enemy")
