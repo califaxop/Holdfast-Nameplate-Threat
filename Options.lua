@@ -126,8 +126,11 @@ local function PageDisplay(_, R)
   R:Check("Only in a party or raid", S("onlyInGroup"), Changed, "Or when your pet tanks.")
   R:Check("Center debuffs above the nameplate", S("centerDebuffs"), Changed,
     "The game's own nameplates: the enemy's debuffs sit centred over the health bar instead of starting from its left. FlareUI and EllesmereUI place their own.")
-  R:Check("Mark my target", S("markTarget"), Changed,
+  R:Check("Mark my target", S("markTarget"), function() Changed(); R.Refresh() end,
     "A gold arrow above your target's nameplate, so it stands out among the glowing ones. The game's own nameplates only: FlareUI and EllesmereUI mark your target themselves.")
+  local anim = R:Check("Bounce and flash the arrow", S("animateTarget"), Changed, "The arrow bobs and pulses so your eye finds it at once. Off: it stays still.", true)
+  local ar = anim.Refresh
+  anim.Refresh = function() ar(); if anim.SetActive then anim.SetActive(ns.db.markTarget and true or false) end end
   R:Section("Threat %")
   local pctDist, pctBg
   local pctOn = R:Check("Threat % beside the nameplate", S("showPercent"), function() Changed(); R.Refresh() end,

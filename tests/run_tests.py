@@ -514,6 +514,22 @@ def _(L, ns):
       MOCK.same = nil
     ''')
 
+@test("target arrow (6.5.0): bounces and flashes while shown; still with the setting off; stops when it's no longer your target")
+def _(L, ns):
+    lua(L, '''
+      MOCK.threat.player = { tanking = true, status = 3 }
+      MOCK.same = function(x, y) return x == "nameplate1" and y == "target" end
+      MOCK.Look()
+      local f = NS.Renderer.Indicator(MOCK.plate)
+      assert(f.targetAnim and f.targetAnim:IsPlaying(), "animating")
+      NS.db.animateTarget = false; NS.Renderer.ShowTarget(f, "nameplate1")
+      assert(f.targetArrow._shown and not f.targetAnim:IsPlaying(), "off: still, but shown")
+      NS.db.animateTarget = true; NS.Renderer.ShowTarget(f, "nameplate1")
+      assert(f.targetAnim:IsPlaying(), "on again")
+      MOCK.same = nil; NS.Renderer.ShowTarget(f, "nameplate1")
+      assert(not f.targetArrow._shown and not f.targetAnim:IsPlaying(), "not your target: hidden and stopped")
+    ''')
+
 @test("target arrow (6.3.0): not on EllesmereUI's plates (it marks your target itself)")
 def _(L, ns):
     lua(L, '''

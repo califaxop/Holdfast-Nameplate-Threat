@@ -2,10 +2,10 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Holdfast", {
+  { "6.5.0", {
+    "We've made the target arrow bounce and flash so your eye finds it at once (Display: Bounce and flash the arrow, on by default; off keeps it still).",
+  } },
   { "6.4.0", {
     "We've added Center debuffs above the nameplate (Display, on by default): on the game's own nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left.",
-  } },
-  { "6.3.1", {
-    "We've fixed the target arrow following the enemy's debuffs sideways: it now stays centred over the nameplate, just above the debuffs.",
   } },
 })

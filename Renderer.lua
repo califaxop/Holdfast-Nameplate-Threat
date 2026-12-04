@@ -313,6 +313,9 @@ end
 -- plate in your target's border looked like all the others. A gold arrow (Blizzard's tutorial
 -- arrow, NPE_ArrowDown) points down at your target's plate from above its debuffs (or its name).
 local TARGET_ATLAS, TARGET_H, TARGET_GAP = "NPE_ArrowDown", 22, 2
+-- (6.5.0) its animation: down and back up by TARGET_BOUNCE px while it dims to TARGET_DIM and back,
+-- TARGET_BEAT seconds each way, over and over
+local TARGET_BOUNCE, TARGET_DIM, TARGET_BEAT = 6, 0.4, 0.45
 
 local function Create(plate, parent, bar, ad, src)
   local kind = ad.kind
@@ -356,6 +359,13 @@ local function Create(plate, parent, bar, ad, src)
       a:SetSize(TARGET_H * w / h, TARGET_H)
       a:Hide()
       f.targetArrow, f.targetHolder = a, holder
+      local ag = a:CreateAnimationGroup()
+      ag:SetLooping("BOUNCE")
+      local move = ag:CreateAnimation("Translation")
+      move:SetOffset(0, -TARGET_BOUNCE); move:SetDuration(TARGET_BEAT); move:SetSmoothing("IN_OUT")
+      local fade = ag:CreateAnimation("Alpha")
+      fade:SetFromAlpha(1); fade:SetToAlpha(TARGET_DIM); fade:SetDuration(TARGET_BEAT); fade:SetSmoothing("IN_OUT")
+      f.targetAnim = ag
     end
   end
   NoSnap(f)
@@ -437,6 +447,11 @@ local function ShowTarget(f, unit)
   end
   if on then PlaceArrow(f) end
   a:SetShown(on)
+  local ag = f.targetAnim
+  if ag then
+    local play = on and ns.db.animateTarget and true or false
+    if play and not ag:IsPlaying() then ag:Play() elseif not play and ag:IsPlaying() then ag:Stop() end
+  end
 end
 V.ShowTarget = ShowTarget
 

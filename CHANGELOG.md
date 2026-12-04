@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.5.0
+
+- We've made the target arrow bounce and flash so your eye finds it at once (Display: Bounce and flash the arrow, on by default; off keeps it still).
+
 ## 6.4.0
 
 - We've added Center debuffs above the nameplate (Display, on by default): on the game's own nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left. They follow the game's own height above the name (Debuff Padding included); turned off, the
