@@ -313,9 +313,13 @@ end
 -- plate in your target's border looked like all the others. A gold arrow (Blizzard's tutorial
 -- arrow, NPE_ArrowDown) points down at your target's plate from above its debuffs (or its name).
 local TARGET_ATLAS, TARGET_H, TARGET_GAP = "NPE_ArrowDown", 30, 2   -- (6.5.0: 30 tall, was 22)
--- (6.5.0) its animation: down and back up by TARGET_BOUNCE px while it dims to TARGET_DIM and back,
--- TARGET_BEAT seconds each way, over and over
-local TARGET_BOUNCE, TARGET_DIM, TARGET_BEAT = 6, 0.4, 0.45
+-- (6.5.0) its animation: down by TARGET_BOUNCE px while it dims from TARGET_LIT to TARGET_DIM, then
+-- back up while it brightens, TARGET_BEAT seconds each way, over and over. Two steps of one
+-- repeating group, not one played back and forth ("BOUNCE" looping hitched as it turned at the
+-- bottom): each pass ends where it starts, so the repeat is seamless. Softer than the game's art:
+-- a warmer, lighter gold, never fully opaque.
+local TARGET_BOUNCE, TARGET_LIT, TARGET_DIM, TARGET_BEAT = 5, 0.9, 0.45, 0.55
+local TARGET_TINT = { 1, 0.92, 0.72 }
 
 local function Create(plate, parent, bar, ad, src)
   local kind = ad.kind
@@ -359,12 +363,18 @@ local function Create(plate, parent, bar, ad, src)
       a:SetSize(TARGET_H * w / h, TARGET_H)
       a:Hide()
       f.targetArrow, f.targetHolder = a, holder
+      a:SetVertexColor(TARGET_TINT[1], TARGET_TINT[2], TARGET_TINT[3])
+      a:SetAlpha(TARGET_LIT)
       local ag = a:CreateAnimationGroup()
-      ag:SetLooping("BOUNCE")
-      local move = ag:CreateAnimation("Translation")
-      move:SetOffset(0, -TARGET_BOUNCE); move:SetDuration(TARGET_BEAT); move:SetSmoothing("IN_OUT")
-      local fade = ag:CreateAnimation("Alpha")
-      fade:SetFromAlpha(1); fade:SetToAlpha(TARGET_DIM); fade:SetDuration(TARGET_BEAT); fade:SetSmoothing("IN_OUT")
+      ag:SetLooping("REPEAT")
+      local function step(order, dy, from, to)
+        local move = ag:CreateAnimation("Translation")
+        move:SetOffset(0, dy); move:SetDuration(TARGET_BEAT); move:SetSmoothing("IN_OUT"); move:SetOrder(order)
+        local fade = ag:CreateAnimation("Alpha")
+        fade:SetFromAlpha(from); fade:SetToAlpha(to); fade:SetDuration(TARGET_BEAT); fade:SetSmoothing("IN_OUT"); fade:SetOrder(order)
+      end
+      step(1, -TARGET_BOUNCE, TARGET_LIT, TARGET_DIM)  -- down, dimming
+      step(2, TARGET_BOUNCE, TARGET_DIM, TARGET_LIT)   -- back up, brightening
       f.targetAnim = ag
     end
   end

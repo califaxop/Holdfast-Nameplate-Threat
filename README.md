@@ -55,7 +55,7 @@ New versions come out every **Wednesday at 12:00 UTC** (8 PM Philippine time, 8 
 Found a bug, have feedback or want a feature? Click **Bugs & Feedback** at the top right of the settings window (or type `/hf report`): it gives you the form's link and, for a bug, a line to paste into it with everything we need. Or [open an issue](https://github.com/califaxop/holdfast-nameplate-threat/issues/new/choose) directly: there's a short form for each.
 
 ## Recent changes
-- **6.5.0:** We've made the target arrow bounce and flash so your eye finds it at once (Display: Bounce and flash the arrow, on by default; off keeps it still). It's also a little bigger.
+- **6.5.0:** We've made the target arrow bounce and flash so your eye finds it at once (Display: Bounce and flash the arrow, on by default; off keeps it still). It's also a little bigger, in a softer gold.
 - **6.4.0:** We've added Center debuffs above the nameplate (Display, on by default): on the game's own nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left.
 - **6.3.1:** We've fixed the target arrow following the enemy's debuffs sideways: it now stays centred over the nameplate, just above the debuffs.
 - **6.3.0:** We've added Mark my target (Display, on by default): a gold arrow above your target's nameplate, so it stands out when many enemies glow the same. The game's own nameplates only: FlareUI and EllesmereUI mark your target themselves.
