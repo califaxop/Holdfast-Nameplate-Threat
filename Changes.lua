@@ -2,6 +2,9 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Holdfast", {
+  { "6.5.2", {
+    "We've fixed the addon's description at the top of the settings window running under the search box when several of our addons are installed: it now stops short of it, in a smaller font on two lines when it's long.",
+  } },
   { "6.5.1", {
     "We've replaced \"the game's\" with Blizzard in the settings (Threat: Replace the Blizzard aggro highlight; Blizzard nameplates).",
   } },
