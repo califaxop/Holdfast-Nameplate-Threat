@@ -102,7 +102,7 @@ local function PageGlows(p, R)
       { "auto", "Auto (matches your nameplates)" }, { "border", "Nameplate border" }, { "outline", "Outline" },
       { "pixel", "Pixel lines" }, { "autocast", "Autocast sparkles" } },
     S("glowStyle"), function() ns.Renderer.Rebuild(); Changed() end,
-    "How the glow looks, for every state. Auto: the game's nameplate border, or a clean outline on FlareUI's and EllesmereUI's flat nameplates. Pixel lines and Autocast sparkles move round the plate.")
+    "How the glow looks, for every state. Auto: the Blizzard (Default) nameplate border, or a clean outline on FlareUI's and EllesmereUI's flat nameplates. Pixel lines and Autocast sparkles move round the plate.")
 
   R:Section("Preview on your target")
   local buttons = {}
@@ -125,9 +125,9 @@ local function PageDisplay(_, R)
   R:Section("Display")
   R:Check("Only in a party or raid", S("onlyInGroup"), Changed, "Or when your pet tanks.")
   R:Check("Center debuffs above the nameplate", S("centerDebuffs"), Changed,
-    "The game's own nameplates: the enemy's debuffs sit centred over the health bar instead of starting from its left. FlareUI and EllesmereUI place their own.")
+    "Blizzard (Default) nameplates: the enemy's debuffs sit centred over the health bar instead of starting from its left. FlareUI and EllesmereUI place their own.")
   R:Check("Mark my target", S("markTarget"), function() Changed(); R.Refresh() end,
-    "A gold arrow above your target's nameplate, so it stands out among the glowing ones. The game's own nameplates only: FlareUI and EllesmereUI mark your target themselves.")
+    "A gold arrow above your target's nameplate, so it stands out among the glowing ones. Blizzard (Default) nameplates only: FlareUI and EllesmereUI mark your target themselves.")
   local anim = R:Check("Bounce and flash the arrow", S("animateTarget"), Changed, "The arrow bobs and pulses so your eye finds it at once. Off: it stays still.", true)
   local ar = anim.Refresh
   anim.Refresh = function() ar(); if anim.SetActive then anim.SetActive(ns.db.markTarget and true or false) end end
@@ -140,7 +140,7 @@ local function PageDisplay(_, R)
   local pr = pctOn.Refresh
   pctOn.Refresh = function() pr(); pctDist.SetActive(ns.db.showPercent); pctBg.SetActive(ns.db.showPercent) end
   R:Slider("Warn at (% of pulling it)", 50, 100, 5, S("warnAt"), function(v) return v .. "%" end, Changed,
-    "Used where the game lets addons read threat % (mostly solo). In groups, orange follows the game's own \"closing in\" and \"about to pull\" states.", 1)
+    "Used where the game lets addons read threat % (mostly solo). In groups, orange follows Blizzard's own \"closing in\" and \"about to pull\" states.", 1)
   R:Section("\"!\" icon")
   local iconDist
   local icon = R:Check("\"!\" with the red glow", S("showIcon"), function() Changed(); R.Refresh() end,
@@ -148,9 +148,9 @@ local function PageDisplay(_, R)
   iconDist = R:Slider("\"!\" distance", 0, 40, 1, S("iconOffsetX"), function(v) return v .. " px" end, Changed, nil, 1)
   local ir = icon.Refresh
   icon.Refresh = function() ir(); iconDist.SetActive(ns.db.showIcon) end
-  R:Section("The game's highlight")
-  R:Check("Replace the game's aggro highlight", S("replaceGameHighlight"), Changed,
-    "Holdfast reads the same threat states as the game's own display (Options > Nameplates > Aggro Display), and draws them its way. With this on, the game's \"Progressive\" flare above the bar is hidden on the nameplates Holdfast draws. Its Flash and Health Bar Color options stay the game's to turn on or off.")
+  R:Section("Blizzard (Default) highlight")
+  R:Check("Replace the Blizzard (Default) aggro highlight", S("replaceGameHighlight"), Changed,
+    "Holdfast reads the same threat states as Blizzard's own display (Options > Nameplates > Aggro Display), and draws them its way. With this on, Blizzard's \"Progressive\" flare above the bar is hidden on the nameplates Holdfast draws. Its Flash and Health Bar Color options stay Blizzard's to turn on or off.")
 end
 
 local function PageAlerts(p, R)
@@ -200,7 +200,7 @@ local function BuildWindow()
     pages = {
       { "Threat", "Whose aggro to show, and your role.", PageThreat },
       { "Glows", "The glow for each threat state, its style, and a preview.", PageGlows },
-      { "Display", "When Holdfast shows, the threat %, the \"!\" and the game's own highlight.", PageDisplay },
+      { "Display", "When Holdfast shows, the threat %, the \"!\" and Blizzard's own highlight.", PageDisplay },
       { "Alerts", "A sound or a message when you lose it or are about to.", PageAlerts },
       { "Overview", "The small window listing the enemies on your nameplates.", PageOverview },
       { "Status", "The commands, and starting afresh.", PageStatus },

@@ -215,7 +215,7 @@ function ns.StatusLines()
   out(format("nameplates: %s | EllesmereUI plates: %s | FlareUI plates: %s",
     #list > 0 and table.concat(list, ", ") or "none showing",
     yes(type(_G.EllesmereNameplates_NS) == "table"), yes(type(FlareUI) == "table" and type(FlareUI.Nameplates) == "table")))
-  out(format("%s, %s | hidden answers drive the glows: %s | the game's secret checks: %s | replace the game's flare: %s",
+  out(format("%s, %s | hidden answers drive the glows: %s | Blizzard's secret checks: %s | replace Blizzard's flare: %s",
     IsInRaid() and "in a raid" or IsInGroup() and "in a party" or "solo",
     InCombatLockdown() and "in combat" or "out of combat", yes(V.HasSecretSupport()), yes(C_Secrets ~= nil),
     yes(db.replaceGameHighlight)))

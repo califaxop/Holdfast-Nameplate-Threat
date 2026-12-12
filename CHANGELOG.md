@@ -1,12 +1,16 @@
 # Changelog
 
+## 6.5.1
+
+- We've called Blizzard's own nameplates and aggro highlight Blizzard (Default) in the settings, rather than "the game's" (Threat: Replace the Blizzard (Default) aggro highlight).
+
 ## 6.5.0
 
 - We've made the target arrow bounce and flash so your eye finds it at once (Display: Bounce and flash the arrow, on by default; off keeps it still). It's also a little bigger, in a softer gold.
 
 ## 6.4.0
 
-- We've added Center debuffs above the nameplate (Display, on by default): on the game's own nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left. They follow the game's own height above the name (Debuff Padding included); turned off, the
+- We've added Center debuffs above the nameplate (Display, on by default): on Blizzard (Default) nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left. They follow Blizzard's own height above the name (Debuff Padding included); turned off, the
   game's own placement comes back. FlareUI and EllesmereUI place their own.
 
 ## 6.3.1
@@ -15,11 +19,11 @@
 
 ## 6.3.0
 
-- We've added Mark my target (Display, on by default): a gold arrow above your target's nameplate, so it stands out when many enemies glow the same. The game's own nameplates only: FlareUI and EllesmereUI mark your target themselves. It sits above the enemy's debuffs (or its name) and follows them as they come and go.
+- We've added Mark my target (Display, on by default): a gold arrow above your target's nameplate, so it stands out when many enemies glow the same. Blizzard (Default) nameplates only: FlareUI and EllesmereUI mark your target themselves. It sits above the enemy's debuffs (or its name) and follows them as they come and go.
 
 ## 6.2.2
 
-- We've fixed the game's own aggro highlight showing on enemy nameplates with "Replace the game's aggro highlight" on: it came back on a nameplate reused for a new enemy, until the setting was ticked again.
+- We've fixed Blizzard's own aggro highlight showing on enemy nameplates with "Replace the Blizzard (Default) aggro highlight" on: it came back on a nameplate reused for a new enemy, until the setting was ticked again.
 
 ## 6.2.1
 
@@ -27,7 +31,7 @@
 
 ## 6.2.0
 
-- A new settings window in the game's own Settings design, the same with any UI installed: the pages down the left (Threat, Glows, Display, Alerts, Overview, Status), gold setting names with the game's checkboxes, sliders (with arrows) and buttons, white section headings, a search box that jumps to any setting. Hover a setting for what it does.
+- A new settings window in Blizzard's own Settings design, the same with any UI installed: the pages down the left (Threat, Glows, Display, Alerts, Overview, Status), gold setting names with Blizzard's checkboxes, sliders (with arrows) and buttons, white section headings, a search box that jumps to any setting. Hover a setting for what it does.
 - The Bugs & Feedback window matches it.
 - The glows and the threat overview still follow FlareUI and EllesmereUI.
 - Tidied: the settings' old FlareUI / EllesmereUI styling is gone.
@@ -71,7 +75,7 @@ own), plus:
   when readable. A change of owner alone now counts as a change.
 - `HoldfastAPI` for other addons: `RegisterCallback(event, fn)`, `UnregisterCallback(handle)`,
   `GetState(unit)`, `Events`.
-- Alerts (off by default): sound (the game's raid warning) and / or a message on screen, on red,
+- Alerts (off by default): sound (Blizzard's raid warning) and / or a message on screen, on red,
   and optionally on orange; not when an enemy first joins the fight; at most one every 2 s.
   A Test button in the settings.
 - Threat overview (off by default; `/hf overview [all | unstable | lost | me | others]`): the
@@ -89,7 +93,7 @@ own), plus:
   game again each update, without comparing it.
 - Animation manager: pixel-line and autocast glows share one `OnUpdate`, joined while shown;
   with none showing it stops.
-- Nameplate adapters (Adapters.lua): EllesmereUI, FlareUI, the game's plate, and a generic
+- Nameplate adapters (Adapters.lua): EllesmereUI, FlareUI, Blizzard's plate, and a generic
   fallback; each validated before use, with the next one tried if it fails.
 - `/hf perf`: plates tracked, indicators by adapter, threat evaluations, redraws vs unchanged,
   restyles, average update time, glows animating, safety check.
@@ -115,7 +119,7 @@ own), plus:
 ## 5.1.0 (Milestone 2: classification and percentage)
 
 - Three states: secure (green), unstable (orange), lost (red with "!"), plus hidden, none and
-  unknown internally. Tank: orange when the game's lead state says someone is closing in (1-2)
+  unknown internally. Tank: orange when Blizzard's lead state says someone is closing in (1-2)
   or someone already has more threat (status 2). Not the tank: orange when you're above the tank
   but not yet pulling it (status 1). Both from the threat *state*, which Forever keeps readable
   in groups (`/hf debug` in a party: `secret: state=false values=true`).
@@ -123,7 +127,7 @@ own), plus:
   your own % (not the tank), or the closest other's (the tank).
 - Threat % beside the nameplate (off by default), with its distance and box opacity. A hidden %
   is handed to the game to draw (`SetFormattedText`), never read.
-- Each state now carries ownership (on the followed unit / someone else, inferred), the game's
+- Each state now carries ownership (on the followed unit / someone else, inferred), Blizzard's
   status and lead, the % and a confidence ("values", "state", "hidden", "none").
 - Settings: the "Losing it / Close" glow row (show, flash, strength, interval, colour, per role),
   a third preview button, the % options and "Warn at".
@@ -133,23 +137,23 @@ own), plus:
 
 - Fixed: "Whose aggro: My pet" with no pet out showed your own aggro instead of nothing.
 - Fixed: Holdfast no longer builds a new set of glow frames each time a nameplate switches
-  between the game's and EllesmereUI's / FlareUI's drawing, or the glow style changes; it reuses
+  between Blizzard's and EllesmereUI's / FlareUI's drawing, or the glow style changes; it reuses
   the ones it made. Before, these piled up over a play session.
-- Fixed: hooks on the game's nameplates are set once per nameplate (they were added again with
+- Fixed: hooks on Blizzard's nameplates are set once per nameplate (they were added again with
   each new set of frames, and the old ones kept running).
 - Lighter: removed five unused glow sets per nameplate left over from an older design.
 - Fixed: a threat update the game sends for your target (rather than its nameplate) now
   updates the glows at once instead of up to a quarter second later.
-- Fixed: turning off "Replace the game's aggro highlight" brings the game's flare back at once.
+- Fixed: turning off "Replace the Blizzard (Default) aggro highlight" brings Blizzard's flare back at once.
 - Fixed: with EllesmereUI installed and its window style off, the settings window's text was
-  unreadable (EllesmereUI's quest tracker shrinks the game's tracker fonts, which the window
+  unreadable (EllesmereUI's quest tracker shrinks Blizzard's tracker fonts, which the window
   borrowed). The window no longer uses a font another addon has shrunk.
 - No window-style settings any more: the settings window takes EllesmereUI's look when it's
-  installed, else FlareUI's, else the game's, on its own.
+  installed, else FlareUI's, else Blizzard's, on its own.
 - Group role changes update the glows at once.
 - Safer: a hidden group role is treated as no role.
 - Settings saved by a newer version are kept if you go back a version.
-- `/hf debug` also shows the game's threat status, lead and % calls per enemy, and whether the
+- `/hf debug` also shows Blizzard's threat status, lead and % calls per enemy, and whether the
   game says it's hiding them, at every state change while it's on. New `/hf scan`: the same for
   every enemy at once.
 - New: DEVELOPMENT.md, API_COMPATIBILITY.md, CHANGELOG.md and offline tests (`tests/`).
@@ -161,10 +165,10 @@ own), plus:
 
 ## 5.0.0
 
-- Two states from the game's "is it attacking you" answer, which addons can use even when the
+- Two states from Blizzard's "is it attacking you" answer, which addons can use even when the
   game hides threat. Tank: green while it's on you, red with a "!" when it isn't. Not the tank:
   green while it's on someone else, red with a "!" once it's on you.
-- The game's "Progressive" aggro flare is hidden on the nameplates Holdfast draws (setting).
+- Blizzard's "Progressive" aggro flare is hidden on the nameplates Holdfast draws (setting).
 - Removed the threat %, the "close" glow, "Warn at" and tooltip reading (the game hides them
   too often in groups).
 
