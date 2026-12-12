@@ -2,7 +2,7 @@
 
 ## 6.5.1
 
-- We've called Blizzard's own nameplates and aggro highlight Blizzard (Default) in the settings, rather than "the game's" (Threat: Replace the Blizzard (Default) aggro highlight).
+- We've replaced "the game's" with Blizzard in the settings (Threat: Replace the Blizzard aggro highlight; Blizzard nameplates).
 
 ## 6.5.0
 
@@ -10,7 +10,7 @@
 
 ## 6.4.0
 
-- We've added Center debuffs above the nameplate (Display, on by default): on Blizzard (Default) nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left. They follow Blizzard's own height above the name (Debuff Padding included); turned off, the
+- We've added Center debuffs above the nameplate (Display, on by default): on Blizzard nameplates the enemy's debuffs now sit centred over the health bar instead of starting from its left. They follow Blizzard's own height above the name (Debuff Padding included); turned off, the
   game's own placement comes back. FlareUI and EllesmereUI place their own.
 
 ## 6.3.1
@@ -19,11 +19,11 @@
 
 ## 6.3.0
 
-- We've added Mark my target (Display, on by default): a gold arrow above your target's nameplate, so it stands out when many enemies glow the same. Blizzard (Default) nameplates only: FlareUI and EllesmereUI mark your target themselves. It sits above the enemy's debuffs (or its name) and follows them as they come and go.
+- We've added Mark my target (Display, on by default): a gold arrow above your target's nameplate, so it stands out when many enemies glow the same. Blizzard nameplates only: FlareUI and EllesmereUI mark your target themselves. It sits above the enemy's debuffs (or its name) and follows them as they come and go.
 
 ## 6.2.2
 
-- We've fixed Blizzard's own aggro highlight showing on enemy nameplates with "Replace the Blizzard (Default) aggro highlight" on: it came back on a nameplate reused for a new enemy, until the setting was ticked again.
+- We've fixed Blizzard's own aggro highlight showing on enemy nameplates with "Replace the Blizzard aggro highlight" on: it came back on a nameplate reused for a new enemy, until the setting was ticked again.
 
 ## 6.2.1
 
@@ -144,7 +144,7 @@ own), plus:
 - Lighter: removed five unused glow sets per nameplate left over from an older design.
 - Fixed: a threat update the game sends for your target (rather than its nameplate) now
   updates the glows at once instead of up to a quarter second later.
-- Fixed: turning off "Replace the Blizzard (Default) aggro highlight" brings Blizzard's flare back at once.
+- Fixed: turning off "Replace the Blizzard aggro highlight" brings Blizzard's flare back at once.
 - Fixed: with EllesmereUI installed and its window style off, the settings window's text was
   unreadable (EllesmereUI's quest tracker shrinks Blizzard's tracker fonts, which the window
   borrowed). The window no longer uses a font another addon has shrunk.

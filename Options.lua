@@ -102,7 +102,7 @@ local function PageGlows(p, R)
       { "auto", "Auto (matches your nameplates)" }, { "border", "Nameplate border" }, { "outline", "Outline" },
       { "pixel", "Pixel lines" }, { "autocast", "Autocast sparkles" } },
     S("glowStyle"), function() ns.Renderer.Rebuild(); Changed() end,
-    "How the glow looks, for every state. Auto: the Blizzard (Default) nameplate border, or a clean outline on FlareUI's and EllesmereUI's flat nameplates. Pixel lines and Autocast sparkles move round the plate.")
+    "How the glow looks, for every state. Auto: the Blizzard nameplate border, or a clean outline on FlareUI's and EllesmereUI's flat nameplates. Pixel lines and Autocast sparkles move round the plate.")
 
   R:Section("Preview on your target")
   local buttons = {}
@@ -125,9 +125,9 @@ local function PageDisplay(_, R)
   R:Section("Display")
   R:Check("Only in a party or raid", S("onlyInGroup"), Changed, "Or when your pet tanks.")
   R:Check("Center debuffs above the nameplate", S("centerDebuffs"), Changed,
-    "Blizzard (Default) nameplates: the enemy's debuffs sit centred over the health bar instead of starting from its left. FlareUI and EllesmereUI place their own.")
+    "Blizzard nameplates: the enemy's debuffs sit centred over the health bar instead of starting from its left. FlareUI and EllesmereUI place their own.")
   R:Check("Mark my target", S("markTarget"), function() Changed(); R.Refresh() end,
-    "A gold arrow above your target's nameplate, so it stands out among the glowing ones. Blizzard (Default) nameplates only: FlareUI and EllesmereUI mark your target themselves.")
+    "A gold arrow above your target's nameplate, so it stands out among the glowing ones. Blizzard nameplates only: FlareUI and EllesmereUI mark your target themselves.")
   local anim = R:Check("Bounce and flash the arrow", S("animateTarget"), Changed, "The arrow bobs and pulses so your eye finds it at once. Off: it stays still.", true)
   local ar = anim.Refresh
   anim.Refresh = function() ar(); if anim.SetActive then anim.SetActive(ns.db.markTarget and true or false) end end
@@ -148,8 +148,8 @@ local function PageDisplay(_, R)
   iconDist = R:Slider("\"!\" distance", 0, 40, 1, S("iconOffsetX"), function(v) return v .. " px" end, Changed, nil, 1)
   local ir = icon.Refresh
   icon.Refresh = function() ir(); iconDist.SetActive(ns.db.showIcon) end
-  R:Section("Blizzard (Default) highlight")
-  R:Check("Replace the Blizzard (Default) aggro highlight", S("replaceGameHighlight"), Changed,
+  R:Section("Blizzard highlight")
+  R:Check("Replace the Blizzard aggro highlight", S("replaceGameHighlight"), Changed,
     "Holdfast reads the same threat states as Blizzard's own display (Options > Nameplates > Aggro Display), and draws them its way. With this on, Blizzard's \"Progressive\" flare above the bar is hidden on the nameplates Holdfast draws. Its Flash and Health Bar Color options stay Blizzard's to turn on or off.")
 end
 
