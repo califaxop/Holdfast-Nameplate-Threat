@@ -2,6 +2,9 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Holdfast", {
+  { "6.5.3", {
+    "We've made Holdfast ready for WoW: Forever 1.60.2 (on the test realm now): it lists both 1.60.1 and 1.60.2, so it won't show as out of date when 1.60.2 arrives. We checked what it uses against 1.60.2's code and nothing it needs changes.",
+  } },
   { "6.5.2", {
     "We've fixed the addon's description at the top of the settings window running under the search box when several of our addons are installed: it now stops short of it, in a smaller font on two lines when it's long.",
   } },
